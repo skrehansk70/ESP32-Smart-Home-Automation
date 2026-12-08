@@ -1,74 +1,86 @@
 # IoT-Based Smart Home Automation System Using ESP32 and Blynk
 
 ## Project Overview
-This project demonstrates a Wi-Fi-based smart home automation system using an ESP32 development board and the Blynk IoT platform. A mobile dashboard provides four independent controls. Each control operates a separate ESP32 output, allowing connected devices to be switched remotely.
+This project demonstrates a Wi-Fi-based home automation control system using an ESP32 development board and the Blynk IoT platform. A mobile dashboard provides four independent switches. Each switch controls one ESP32 output.
 
-The current demonstration uses four LEDs as low-voltage output indicators. The same control approach can be adapted to suitable relay modules or driver circuits for compatible appliances such as lights and fans, with proper electrical protection and safe installation.
+The current hardware demonstration uses four LEDs connected to GPIO pins 18, 19, 21 and 22. LEDs are used as safe, low-voltage indicators to demonstrate the control logic. The same concept can be extended to suitable appliances using correctly rated relay modules or driver circuits and proper electrical safety measures.
 
 ## Features
 - Four independently controlled output channels.
-- Remote control from the Blynk mobile application.
-- Wi-Fi communication through the Blynk cloud.
-- ESP32 GPIO output control.
-- Expandable design for suitable relay or driver modules.
+- Remote control through the Blynk mobile application.
+- Wi-Fi communication between the ESP32 and Blynk cloud.
+- Individual GPIO control for each output.
+- Expandable concept for suitable lights, fans and other appliances.
 
-## Hardware
+## Hardware Used
 - ESP32 development board
-- Four LEDs (for the demonstration)
-- Four 220–330 ohm resistors
+- Four LEDs
+- Four 220–330 ohm current-limiting resistors
 - Breadboard and jumper wires
 - USB cable and suitable power source
 - Wi-Fi connection
 
-For an appliance-control extension, use a relay module or driver rated for the actual load and supply. Check its input logic and current/voltage ratings before connecting it.
-
 ## Software and Platform
 - Arduino IDE
 - ESP32 board support package
-- Blynk IoT platform and Arduino library
-- Blynk mobile application
+- Blynk IoT platform
+- Blynk library for ESP32
 
-## Demonstration Wiring
+## Pin Configuration
 
-| Channel | ESP32 GPIO | Blynk virtual pin | Demonstration output |
-|---|---:|---|---|
-| 1 | GPIO 18 | V0 | LED 1 |
-| 2 | GPIO 19 | V1 | LED 2 |
-| 3 | GPIO 21 | V2 | LED 3 |
-| 4 | GPIO 22 | V3 | LED 4 |
+| Output | ESP32 GPIO | Blynk virtual pin |
+|---|---:|---|
+| LED 1 | GPIO 18 | V0 |
+| LED 2 | GPIO 19 | V1 |
+| LED 3 | GPIO 21 | V2 |
+| LED 4 | GPIO 22 | V3 |
 
-Connect each GPIO to an LED through its own 220–330 ohm resistor. Connect the LED cathodes to ESP32 GND. Do not connect an LED directly without a current-limiting resistor.
+Connect each GPIO to its LED through an individual 220–330 ohm resistor. Connect the LED cathode to ESP32 GND. Do not connect an LED directly to a GPIO without a current-limiting resistor.
 
-## Blynk Setup
-1. Create a template in Blynk IoT and select ESP32 as the hardware.
-2. Create four Integer datastreams using virtual pins V0, V1, V2 and V3.
-3. Set each datastream range to 0–1.
-4. Add four Switch widgets to the mobile dashboard and assign one widget to each datastream.
-5. Copy the template ID, template name and device authentication token into the sketch locally.
+## Blynk Configuration
+The sketch uses the Blynk template name **Multiple LED Control**. Keep the template ID, template name and device authentication token in the sketch consistent with the values shown in your Blynk console.
 
-## How It Works
-1. The user taps a switch in the Blynk mobile app.
-2. The app sends the switch value to the Blynk cloud.
-3. The ESP32 receives the updated virtual-pin value over Wi-Fi.
-4. The matching Blynk callback writes HIGH or LOW to the corresponding GPIO.
-5. The connected demonstration LED changes state.
+Create four Integer datastreams:
+- V0: Integer, range 0–1
+- V1: Integer, range 0–1
+- V2: Integer, range 0–1
+- V3: Integer, range 0–1
+
+Add four Switch widgets to the mobile dashboard and assign one widget to each corresponding datastream.
+
+## Working Principle
+1. The user operates a switch in the Blynk mobile application.
+2. The app sends the switch value through the Blynk cloud.
+3. The ESP32 receives the value over its Wi-Fi connection.
+4. The corresponding Blynk callback writes the value to the mapped GPIO pin.
+5. The connected LED turns ON or OFF.
 
 ## Source Code
-The Arduino sketch is in [src/smart_home_automation.ino](src/smart_home_automation.ino).
+The Arduino sketch is available at [src/smart_home_automation.ino](src/smart_home_automation.ino).
 
-Before uploading, replace the placeholder values for the Blynk template details, device token, Wi-Fi name and Wi-Fi password. Keep real credentials private. Do not commit them to a public repository.
+Before compiling, replace the placeholders for:
+- Blynk template ID
+- Blynk device authentication token
+- Wi-Fi name (SSID)
+- Wi-Fi password
+
+Install the ESP32 board support package and the Blynk library in Arduino IDE. Do not publish real Wi-Fi credentials or a Blynk authentication token in this public repository.
 
 ## Testing Checklist
 - [ ] ESP32 connects to the configured Wi-Fi network.
 - [ ] Device appears online in Blynk.
-- [ ] Each of the four dashboard switches controls only its matching output.
-- [ ] Each output can be switched ON and OFF repeatedly.
-- [ ] The device reconnects correctly after a Wi-Fi interruption.
+- [ ] V0 controls only LED 1.
+- [ ] V1 controls only LED 2.
+- [ ] V2 controls only LED 3.
+- [ ] V3 controls only LED 4.
+- [ ] Each LED can be switched ON and OFF repeatedly.
 
-## Extending to Appliances
-For a suitable DC fan or other low-voltage load, use an appropriately rated relay module, MOSFET or motor driver as required by the load. The ESP32 GPIO is a control signal; it must not power the appliance directly.
+## Extending the Project to Home Appliances
+The four-channel control concept can be extended to appliances using suitable switching hardware. For low-voltage DC loads, a correctly rated relay module, MOSFET or motor driver may be appropriate depending on the load.
 
-For household AC appliances, use a properly rated and enclosed switching device, suitable fuse/protection, insulation, earthing and wiring practices. Mains wiring must be designed and installed by a qualified person. Never connect household mains directly to an ESP32 or breadboard. Confirm relay contact ratings, isolation, input voltage and active-HIGH/active-LOW behavior before use.
+The ESP32 GPIO is only a control signal; it must not power a fan or other high-current appliance directly. For household AC appliances, use properly rated and enclosed switching equipment, suitable fusing and protection, insulation, earthing and safe wiring practices. Mains wiring must be designed and installed by a qualified person. Never connect household mains to an ESP32 or a breadboard. Check relay contact ratings, module input voltage, isolation and active-HIGH/active-LOW behavior before use.
+
+**Project scope:** The current documented demonstration is a four-LED prototype. Appliance control is an extension possibility, not a claim that household appliances are already connected in this build.
 
 ## Repository Structure
 ```
@@ -79,19 +91,16 @@ ESP32-Smart-Home-Automation/
 ├── images/
 │   └── (add project photos and circuit diagram)
 └── videos/
-    └── (add a short demonstration video or link)
+    └── (add a demonstration video or link)
 ```
 
-Git does not track empty folders. Add your photos and video later, and update this README with their filenames or links.
+Git does not track empty folders. Add images and videos when they are ready, then link them here.
 
 ## Future Improvements
-- Add appliance-specific channels using suitable drivers.
-- Add device status feedback and automation schedules.
-- Add sensors for condition-based automation.
-- Improve error handling and reconnection behavior.
+- Add suitable relay/driver channels for selected appliances.
+- Add scheduling and automation rules.
+- Add sensor-based automation.
+- Add device status feedback and improved reconnection handling.
 
 ## Author
-Project by **Rehan Shaikh**.
-
----
-**Note:** This repository documents a four-channel ESP32/Blynk prototype. The LEDs are demonstration loads; do not assume that mains-powered appliances are connected in the current build.
+**Rehan Shaikh**
